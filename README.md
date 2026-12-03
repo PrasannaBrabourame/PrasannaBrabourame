@@ -53,7 +53,7 @@ how_i_work:
   build: "the whole system myself — front end, AI pipeline, security, infra"
   harden: "for the day after go-live — retries, watchdogs, audits, backstops"
 education: B.Tech Electronics & Communications — Pondicherry University (2012-16)
-credentials: 49 certificates · 1 patent application · 43 verified Credly badges
+credentials: 49 certificates · 1 patent application · 44 verified Credly badges
 speaks: [English, Tamil, TypeScript, Python, Go]
 fun_fact: "I trust an LLM exactly as far as its deterministic backstop can throw it"
 ```
@@ -423,7 +423,7 @@ timeline
     </td>
     <td width="33%" valign="top">
       <b>🏅 Verified badges</b><br/>
-      <img src="https://img.shields.io/badge/Credly-43_badges_since_2018-2AA5A0?style=flat-square&labelColor=16324F"/><br/><br/>
+      <img src="https://img.shields.io/badge/Credly-44_badges_since_2018-2AA5A0?style=flat-square&labelColor=16324F"/><br/><br/>
       30 Google Cloud, 9 IBM, 2 AWS, 2 Anthropic. Elsewhere: Microsoft Applied Skills for AI
       research agents, NUS-ISS ICT Assessment for Software Developer, AWS Cloud
       Practitioner Essentials, Machine Learning (Stanford), IBM Certified Data
