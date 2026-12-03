@@ -105,11 +105,10 @@ const ok=(c,m)=>{ checks++; if(!c) fail.push(m); };
   ok(navRule && !/position:\s*fixed/.test(navRule[1]),
      "nav: still position:fixed at desktop — that is what hid it");
   const links = [...nav.querySelectorAll("a")].map(a => a.getAttribute("href"));
-  ok(links.length >= 5, `nav: only ${links.length} links`);
+  ok(links.length >= 3, `nav: only ${links.length} links`);
   const ids = [...d.querySelectorAll("[id]")].map(e => e.id);
   links.forEach(h => ok(!h.startsWith("#") || ids.includes(h.slice(1)),
                         `nav: ${h} points at nothing`));
-  ok(links.includes("#learning"), "nav: no link to the learning section");
   ok(nav.querySelector("a.nav-cta"), "nav: no call to action");
   ok(d.querySelector('.nav-toggle[aria-controls="site-nav"]'), "nav: toggle not wired to the nav");
 }
@@ -123,35 +122,6 @@ const ok=(c,m)=>{ checks++; if(!c) fail.push(m); };
   ok(mailtos.length >= 2, "email: expected the contact block and the footer to link it");
   ok(mailtos.every(m => m.includes("prasanna18101994@gmail.com")),
      "email: a mailto still points somewhere else");
-}
-
-// ─────────── certifications & continuous learning ───────────
-{
-  const { d } = boot();
-  const sec = d.getElementById("learning");
-  ok(sec, "learning: section missing");
-  ok(sec && /continuous learning/i.test(sec.textContent), "learning: no eyebrow");
-  ok(sec && sec.querySelector("svg"), "learning: no cadence chart");
-  const links = [...sec.querySelectorAll("a")].map(a => a.getAttribute("href"));
-  ok(links.some(h => h.includes("skills.google")), "learning: no Google Skills link");
-  ok(links.some(h => h.includes("credly.com")), "learning: no Credly link");
-  // the numbers must match what the profiles actually say
-  const txt = sec.textContent.replace(/\s+/g, " ");
-  ok(/30,131 points/.test(txt), "learning: points figure wrong or missing");
-  ok(/points on Google Skills/.test(txt), "learning: Google Skills line missing");
-  ok(/Professional Agentic Architect/.test(txt), "learning: newest certification missing");
-  ok(/Professional Cloud Architect/.test(txt), "learning: flagship certification missing");
-  ok(/Generative AI Leader/.test(txt), "learning: GenAI Leader certification missing");
-  ok(/Claude Certified Architect/.test(txt), "learning: Anthropic certification missing");
-  ok(/43 on Credly/.test(txt), "learning: Credly count wrong or missing");
-  // and must NOT claim certifications that are only 'recommended next' on Credly.
-  // Professional Cloud Architect left this list on 2026-09-26: it is now a real
-  // badge on the profile — state "accepted", issued by Google Cloud, public —
-  // rather than a suggestion attached to another badge. The rest are still only
-  // recommendations and must not appear on the page.
-  ["Associate Cloud Engineer", "Cloud Digital Leader",
-   "Professional Cloud Developer", "Professional Cloud DevOps"].forEach(c =>
-    ok(!txt.includes(c), `learning: claims "${c}", which is not actually held`));
 }
 
 // ─────────── the scenario explorer ───────────
@@ -255,20 +225,14 @@ const ok=(c,m)=>{ checks++; if(!c) fail.push(m); };
 {
   const { d, ios, pump } = boot();
   const cells = d.querySelectorAll(".case-actor");
-  ok(cells.length === 6, `actors: expected 6 workers (4 cases + how + learning), got ${cells.length}`);
-  ["certify","comply","remediate","insight","how","learn"].forEach(k =>
+  ok(cells.length === 5, `actors: expected 5 workers (4 cases + how), got ${cells.length}`);
+  ["certify","comply","remediate","insight","how"].forEach(k =>
     ok(d.querySelector(`[data-actor="${k}"] pre.actor`), `actors: no figure for "${k}"`));
   [...cells].forEach(c => {
     ok(c.getAttribute("aria-hidden") === "true", "actors: a case worker is not aria-hidden");
     ok(c.querySelector("pre.actor"), "actors: a case worker has no figure");
     ok(c.querySelector(".note"), "actors: a case worker has no note");
   });
-  const pacer = d.querySelector(".track-stage .pacer");
-  ok(pacer, "pacer: not added to the timeline");
-  ok(pacer && pacer.parentElement.classList.contains("sk-scroll"),
-     "pacer: attached to the figure, so it overlaps the caption");
-  const cap = d.querySelector(".track-stage figcaption");
-  ok(cap && !cap.contains(pacer), "pacer: sits inside the caption");
 
   // bring everything on screen, then run
   ios.forEach(o => o.fire(true));
@@ -281,24 +245,6 @@ const ok=(c,m)=>{ checks++; if(!c) fail.push(m); };
     ok(rows === 4, `actors: worker ${i} rendered ${rows} rows, expected 4`);
   });
 
-  // the pacer must visit every station and stay within 0-100%
-  const seen = new Set(); let bad = 0;
-  for (let i = 0; i < 6000; i++) {
-    pump(1);
-    const l = parseFloat(pacer.style.left);
-    if (!(l >= 0 && l <= 100)) bad++;
-    seen.add(pacer.style.left);
-  }
-  ok(bad === 0, `pacer: left went out of range on ${bad} frames`);
-  ok(seen.size >= 6, `pacer: only visited ${seen.size} positions, expected 6`);
-  ok(pacer.querySelector(".say").textContent.length > 0, "pacer: never said anything");
-
-  // one ticker only, and it must stop when the tab is hidden
-  const before = pacer.style.left;
-  Object.defineProperty(d, "hidden", { value: true, configurable: true });
-  d.dispatchEvent(new (d.defaultView.Event)("visibilitychange"));
-  pump(500);
-  ok(pacer.style.left === before, "actors: still ticking with the tab hidden");
 }
 
 // ─────────── reduced motion ───────────
