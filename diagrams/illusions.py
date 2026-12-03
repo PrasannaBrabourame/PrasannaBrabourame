@@ -111,8 +111,8 @@ def measured():
     # left: judged by eye. Same bar, two grounds, and they do not look equal.
     lx = 18
     # grounds are hatched, the way a pen shades: light and heavy, same ink
-    out.append(rr.hachure(lx, 34, 118, 48, INK, 7, 1.0, .20))
-    out.append(rr.hachure(lx, 90, 118, 48, INK, 3, 1.3, .55))
+    out.append(rr.hachure(lx, 34, 118, 48, INK, 11, 1.0, .22))
+    out.append(rr.hachure(lx, 90, 118, 48, INK, 5, 1.4, .55))
     for y in (49, 105):
         out.append(f'<rect x="{lx + 26}" y="{y}" width="{bw}" height="{bh}" fill="{TEAL}"/>')
     out.append(qmark(lx + 59, 24, 15, AMBER))
@@ -161,17 +161,19 @@ def quarters():
         for i, kind in enumerate(stack):
             y = base - (i + 1) * (th + gap) + gap
             if kind == "a":
-                # drawn block: hatched body, inked edge — not a filled rectangle
-                out.append(rr.hachure(cx - tw/2 + 2, y + 2, tw - 4, th - 4, AMBER, 4, 1.5, .85))
-                out.append(rr.rect(cx - tw/2, y, tw, th, 1.6, AMBER, r=2, passes=1))
+                # solid body, drawn edge. Hatching a 40x13 block is invisible at
+                # display size and cost 50 KB across the sixteen of them.
+                out.append(f'<rect x="{cx - tw/2}" y="{y}" width="{tw}" height="{th}" '
+                           f'rx="2" fill="{AMBER}" opacity="0.92"/>')
+                out.append(rr.rect(cx - tw/2, y, tw, th, 1.5, AMBER, r=2, passes=1))
             else:
-                out.append(rr.rect(cx - tw/2, y, tw, th, 1.7, TEAL, r=2, passes=2))
+                out.append(rr.rect(cx - tw/2, y, tw, th, 1.7, TEAL, r=2, passes=1))
         # ghosts of what was dropped, floating above the stack
         for j in range(dropped[q]):
             y = base - (len(stack) + 1 + j) * (th + gap) + gap
-            out.append(rr.rect(cx - tw/2 + 6, y + 2, tw - 12, th - 4, 1.3, RULE,
-                               r=2, passes=1, op=.9).replace(
-                               'class="st"', 'class="st" stroke-dasharray="3 3"'))
+            out.append(f'<rect x="{cx - tw/2 + 6}" y="{y + 2}" width="{tw - 12}" '
+                       f'height="{th - 4}" rx="2" fill="none" stroke="{RULE}" '
+                       f'stroke-width="1.3" stroke-dasharray="3 3"/>')
         out.append(f'<text x="{cx}" y="{base + 20}" {FONT} font-size="11" text-anchor="middle" '
                    f'fill="{INK}" opacity="0.7">Q{q + 1}</text>')
     # the arrow of time
@@ -188,17 +190,17 @@ def checklist():
     answers = ("tick", "tick", "empty", "tick", "empty")
     for i, a in enumerate(answers):
         y = 28 + i * 25
-        out.append(rr.ellipse(40, y, 9, 9, 1.6, INK, passes=2))
+        out.append(rr.ellipse(40, y, 9, 9, 1.6, INK, passes=1))
         out.append(qmark(40, y + 4.5, 12, INK))
         # the question itself, as a line of varying length
         ln = (118, 96, 132, 104, 124)[i]
         out.append(rr.line(60, y, 60 + ln, y, 2.4, RULE, passes=1, rough=.9))
         bx, by = 236, y - 8
         if a == "tick":
-            out.append(rr.rect(bx, by, 16, 16, 1.5, INK, r=2, passes=2))
+            out.append(rr.rect(bx, by, 16, 16, 1.5, INK, r=2, passes=1))
             out.append(tick(bx + 3.5, by + 12, 9, TEAL, rr=rr))
         else:
-            out.append(rr.rect(bx, by, 16, 16, 2, AMBER, r=2, passes=2))
+            out.append(rr.rect(bx, by, 16, 16, 2, AMBER, r=2, passes=1))
             out.append(rr.arrow(bx + 44, y, bx + 28, y, 1.8, AMBER, head=7))
     # deliberately no total line: there is no score at the end
     return out, ("A checklist of five questions. Three boxes are ticked. Two are "
