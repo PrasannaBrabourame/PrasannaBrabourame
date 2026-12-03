@@ -446,8 +446,8 @@ async function tally({ reply, reduced = false }) {
   const { d } = boot();
   const box = d.querySelector(".resource");
   check(box, "resource: no learning-resource block");
-  check(box && box.closest("#learning"),
-    "resource: block is outside the learning section, where it belongs");
+  check(box && box.closest("#how"),
+    "resource: block is outside #how, where it moved when the learning band went");
   const cta = box && box.querySelector("a.resource-cta");
   check(cta, "resource: no call to action link");
   check(cta && cta.getAttribute("href") === "https://prasannabrabourame.github.io/learning-guide/",
