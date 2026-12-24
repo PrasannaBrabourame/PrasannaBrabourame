@@ -27,9 +27,12 @@ only) and, for the tests, Node with jsdom.
 | `package.json` / `package-lock.json` | The test harness, pinned. Tracked so `npm audit` can run |
 | `test-*.mjs` | Seven jsdom suites — see Tests |
 
-**One raster image: the hero illustration.** Everything else — the logo mark, eighteen
+**One raster image: the hero illustration.** Everything else — the logo mark, seventeen
 drawings, the paper grain, the section rules, the favicon, the walking figures — is inline
-SVG or ASCII. The page is ~84 KB gzipped plus the illustration and eight self-hosted woff2
+SVG or ASCII.
+
+`diagrams/` holds eighteen SVGs; `portrait.svg` is not referenced by `template.html` and is
+not inlined. It is left in place rather than deleted, but nothing on the page uses it. The page is ~84 KB gzipped plus the illustration and eight self-hosted woff2
 files.
 
 The fonts used to come from Google. They are vendored now, which removed the last
