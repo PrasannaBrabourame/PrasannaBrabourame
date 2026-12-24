@@ -107,8 +107,9 @@ cd ~/Documents/PrasannaBrabourame     # wherever you cloned it
 git add docs && git commit -m "Update site" && git push
 ```
 
-`publish.sh` regenerates every drawing, rebuilds `docs/`, and runs all five test suites.
-It installs `jsdom` the first time and never again.
+`publish.sh` regenerates every drawing, checks dependencies, rebuilds `docs/`, and runs all
+seven test suites — 647 assertions. It installs from the lockfile the first time and never
+again.
 
 **If a test fails, don't commit.** The confidentiality suite is the one that matters: it
 fails if a client name or a product name reappears anywhere in the page or in any
@@ -118,16 +119,56 @@ cost of dropping the pipeline.
 ### Rebuilding by hand
 
 ```bash
-cd diagrams && python3 reality.py && python3 cases.py && python3 exp.py \
-  && python3 learn.py && python3 glyphs.py && cd ..
-python3 build.py
+cd diagrams && for g in reality cases exp learn glyphs illusions; do python3 "$g.py"; done
+cd .. && python3 build.py
 ```
+
+**Order matters.** Commit your sources *first*, then rebuild, then commit `docs/`. Build it
+the other way round and the footer stamp reads `<sha>-dirty`, meaning the page announces it
+was built from unsaved edits and its revision link points at a commit that is not what
+shipped. That shipped three times before `build.py` started refusing outright. For a local
+preview, `ALLOW_DIRTY=1 python3 build.py`.
 
 `build.py` takes the canonical URL from `SITE_URL`, defaulting to the URL above:
 
 ```bash
 SITE_URL=https://prasannabrabourame.com python3 build.py
 ```
+
+## Three rules the security policy imposes
+
+The page carries a content security policy that names a SHA-256 hash for each of its inline
+style and script blocks. GitHub Pages cannot send headers, so it rides in the document.
+
+This buys real protection, and it costs three habits:
+
+1. **Never hand-edit `docs/index.html`.** Change one byte inside a `<style>` or `<script>` and
+   its hash stops matching. That does not degrade — it blocks every style and script on the
+   page, so the site renders as unstyled text. Edit `template.html` and rebuild.
+2. **No inline `style=` attributes in `template.html`.** A hash covers a block, never an
+   attribute, so an inline style would silently fail to apply. Use a class.
+3. **No `onclick=` and friends, no `javascript:` URLs.** Same reason. Bind events in the script
+   block at the bottom.
+
+Rules 2 and 3 are enforced by `test-features.mjs`, so you will hear about them at build time.
+Rule 1 is on you — a hand-edit that leaves the drawings intact will pass every suite and break
+the live page.
+
+If you add a new outbound call — a different form service, analytics, anything — it also needs
+its origin in `connect-src`. `build.py` adds the contact and counter endpoints automatically
+from their environment variables; anything else has to be added by hand in `content_policy()`.
+
+### Checking it before you push
+
+```bash
+cd docs && python3 -m http.server 8731 &
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+  --headless --disable-gpu --enable-logging=stderr --v=0 \
+  --virtual-time-budget=6000 --dump-dom http://127.0.0.1:8731/ 2>&1 \
+  | grep -i "content security policy"
+```
+
+Silence is a pass.
 
 ## The contact form
 
@@ -197,13 +238,20 @@ are SIL Open Font License 1.1 — `docs/fonts/OFL.txt` records that.
 
 | For | Needs |
 |---|---|
-| Building the page | Python 3 only — no packages |
-| Running the tests | Node 18+, and `npm install --no-save jsdom` (publish.sh does it) |
+| Building the page | Python 3 only — standard library, no packages |
+| Running the tests | Node 20+, then `npm ci` (publish.sh does it the first time) |
 | Re-vendoring the **fonts** | Python 3 and a network connection |
-| Regenerating the **artwork** | `pip install opencv-python pillow`, plus the two source photographs from `Resume/source-art/` |
+| Regenerating the **artwork** | `pip install opencv-python pillow cairosvg`, plus the two source photographs from `Resume/source-art/` |
 
-The artwork is already generated and committed. You only need that third row if you want
-to change the illustration or a diagram's colours.
+The artwork is already generated and committed. You only need that last row if you want
+to change the illustration — and note that `hero.py`, `trace.py`, `og.py` and `render.py`
+are the only files needing those packages, none of them run during a normal build, and
+they have not been run in a long time.
+
+**Use `npm ci`, not `npm install jsdom`.** jsdom was installed with `--no-save` for months,
+which left it unpinned and made `npm audit` fail outright with `ENOLOCK` — no advisory
+could ever have surfaced. `package.json` and `package-lock.json` are both tracked now, and
+`publish.sh` refuses to build if the audit reports anything high or critical.
 
 ## After the first deploy, check three things
 

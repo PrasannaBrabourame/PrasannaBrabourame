@@ -28,7 +28,11 @@ window.eval(code);
 
 const d = window.document;
 const fail = [];
-const ok = (c, m) => { if (!c) fail.push(m); };
+// Counted, because the old report was "all " + (8 + steps) + "+ checks passed":
+// a number worked out by hand, with a "+" admitting it was a guess. A suite
+// that cannot say how much it ran cannot tell you when it stops running.
+let checks = 0;
+const ok = (c, m) => { checks++; if (!c) fail.push(m); };
 
 // ---- readiness check ----
 const convo = d.getElementById("convo");
@@ -104,5 +108,12 @@ ok([...sk].every(s => s.classList.contains("drawn")), "anim: .drawn never applie
 ok(d.querySelector('.nav a[href="#ready"]'), "nav: no self-check link");
 ok(d.getElementById("yr").textContent.length === 4, "footer: year not set");
 
-console.log(fail.length ? "FAIL\n - " + fail.join("\n - ") : "all " + (8 + steps) + "+ checks passed");
+// The floor it was at when counting was added. The quiz walkthrough is a loop,
+// so a block that throws early still leaves a passing-looking suite behind.
+ok(checks >= 40, `self: only ${checks} checks ran, so a block stopped early`);
+ok(steps === 5, `self: the quiz walkthrough ran ${steps} of 5 steps`);
+
+console.log(fail.length
+  ? "FAIL\n - " + fail.join("\n - ")
+  : `quiz / draw animation / nav clean (${checks} checks)`);
 process.exit(fail.length ? 1 : 0);

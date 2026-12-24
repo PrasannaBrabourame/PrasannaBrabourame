@@ -42,7 +42,7 @@ else
 fi
 
 echo "── tests"
-for t in test-page test-reduced-motion test-walk-strip test-ambient test-confidentiality test-features; do
+for t in test-page test-reduced-motion test-walk-strip test-ambient test-confidentiality test-features test-integrity; do
   printf "   %-26s " "$t"
   node "$t.mjs" < /dev/null
 done

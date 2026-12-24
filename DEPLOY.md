@@ -1,6 +1,12 @@
 # prasannabrabourame.com — deploy notes
 
-Single-page profile site. One self-contained HTML file, no build step, no dependencies.
+Single-page profile site, generated from `template.html` by `build.py` and served from
+`docs/` by GitHub Pages.
+
+**The page itself** ships no third-party code and makes no third-party request except the
+visit counter: fonts are self-hosted, every drawing is inline SVG, and the only JavaScript
+is the three inline blocks written here. **The toolchain** needs Python 3 (standard library
+only) and, for the tests, Node with jsdom.
 
 ## Files
 
@@ -10,16 +16,27 @@ Single-page profile site. One self-contained HTML file, no build step, no depend
 |---|---|
 | `template.html` | The source — HTML, CSS and JS, with `{{SVG:name}}` placeholders |
 | `build.py` | Injects `diagrams/*.svg` into the placeholders → `index.html` |
-| `index.html` | The built markup, one self-contained file (280 KB raw, ~60 KB gzipped) |
+| `index.html` | The built markup, one self-contained file (393 KB raw, ~84 KB gzipped) |
 | `diagrams/` | Sketch engine and generated SVGs |
 | `img/` | The hero illustration, 2 widths × webp + jpg |
 | `og.jpg` | Social share card, 1200×630 |
 | `robots.txt` | Crawler policy + sitemap pointer |
 | `sitemap.xml` | Single URL entry |
+| `404.html` | Standalone: no webfonts, no diagrams, nothing that can itself 404 |
+| `fonts/` | Eight self-hosted woff2 files + `OFL.txt`, vendored by `fonts.py` |
+| `package.json` / `package-lock.json` | The test harness, pinned. Tracked so `npm audit` can run |
+| `test-*.mjs` | Seven jsdom suites — see Tests |
 
-**One raster image: the hero illustration.** Everything else — the logo mark, nine diagrams,
-the paper grain, the section rules, the favicon, the walking figures — is inline SVG or ASCII.
-The page is ~60 KB gzipped plus one 43 KB illustration and three Google Font files.
+**One raster image: the hero illustration.** Everything else — the logo mark, eighteen
+drawings, the paper grain, the section rules, the favicon, the walking figures — is inline
+SVG or ASCII. The page is ~84 KB gzipped plus the illustration and eight self-hosted woff2
+files.
+
+The fonts used to come from Google. They are vendored now, which removed the last
+third-party request from the page other than the counter. Browsers partitioned their HTTP
+cache per-site years ago, so the shared-CDN argument for Google Fonts no longer holds:
+visitors were downloading the files regardless, with an extra connection and their IP going
+to Google on the way.
 
 ## Publishing
 
@@ -102,6 +119,103 @@ Page weight with all nine: **228 KB raw, ~48 KB gzipped.** Every static host gzi
 written roles underneath as detail. If you ever trim the page, trim the prose — not the
 timeline; it is the thing people look at first.
 
+
+## Security
+
+GitHub Pages sends no security headers beyond HSTS and gives no way to add any, so the content
+security policy travels in the document as a `<meta http-equiv>`.
+
+`build.py` generates it last, after every substitution, from the finished output:
+
+```
+default-src 'none'; base-uri 'none'; img-src 'self' data:; font-src 'self';
+style-src 'sha256-...'; script-src 'sha256-...' x3;
+connect-src 'self' <counter origin>; form-action 'self'
+```
+
+Every style and script on this page is inline, so each block is hashed and named. There is no
+`unsafe-inline`, `unsafe-eval` or `unsafe-hashes` anywhere, and that is the point — with them,
+the hashes would buy nothing.
+
+### Two rules this imposes on the source
+
+Both are enforced by `test-features.mjs`, so you will find out at build time rather than in
+production:
+
+1. **No inline `style=` attributes.** A hash covers a block, never an attribute. Four of them had
+   to become utility classes (`.mt-s`, `.mt-m`, `.case-note`, `.inline-cta`) before the policy
+   could be written. Adding one back silently stops it applying.
+2. **No `on*=` handlers and no `javascript:` URLs.** Same reason. Bind events in the script
+   block instead.
+
+A third rule is not enforceable by a test but matters just as much: **never hand-edit
+`docs/index.html`.** Change one byte inside a `<style>` or `<script>` and its hash no longer
+matches, which does not degrade gracefully — it blocks every style and script on the page.
+Edit `template.html` and rebuild. `test-integrity.mjs` will catch a stale `docs/`; it cannot
+catch a careful hand-edit that happens to keep the drawings intact.
+
+### Two things a meta policy cannot do
+
+A policy delivered this way ignores `frame-ancestors` and `report-uri`. Clickjacking protection
+and violation reporting both need a real header, which Pages cannot send. Everything else in the
+policy applies normally. Both limits are noted in `build.py` beside the code that writes them.
+
+### Verifying it
+
+A wrong hash is not a degraded page, it is a blank one, so this is worth checking in a browser
+rather than by reading:
+
+```
+cd docs && python3 -m http.server 8731
+# then, in another shell:
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+  --headless --disable-gpu --enable-logging=stderr --v=0 \
+  --virtual-time-budget=6000 --dump-dom http://127.0.0.1:8731/ 2>&1 \
+  | grep -i "content security policy"
+```
+
+No output means it passed. To confirm that is a real pass and not a console you failed to
+capture, corrupt one hash in a scratch copy and run it again — you should get exactly one
+`Applying inline style violates...` line.
+
+### Repo settings
+
+Secret scanning, push protection and Dependabot vulnerability alerts are enabled. Dependabot
+*security updates* (the ones that open PRs automatically) and branch protection on `main` are
+deliberately off.
+
+`.gitignore` carries the credential-shaped patterns — `.env`, `*.pem`, `*.key`, service-account
+JSON and the rest. Nothing of the sort has ever been committed; on a public repo a single
+`git add .` is the whole distance between a local secret and a published one.
+
+## Dependencies
+
+The site has none. The toolchain has two, and they are different kinds of thing:
+
+| | What | Pinned where |
+|---|---|---|
+| **Python 3** | `build.py`, `fonts.py`, every generator in `diagrams/` | Standard library only — nothing to install |
+| **jsdom** | The seven test suites | `package.json` + `package-lock.json`, both tracked |
+
+Install with `npm ci`, never `npm install --no-save jsdom`. That is how it was done for months,
+which left the version unpinned and `npm audit` failing outright with `ENOLOCK` — nobody could
+tell which versions the tests had run against, and no advisory would ever have surfaced. The
+lockfile was gitignored, which is why. Both are tracked now, and the first audit that could run
+found three high-severity transitive advisories.
+
+`publish.sh` fails the build on any high or critical advisory. Check and update with:
+
+```
+npm outdated
+npm audit
+npm audit fix && npm ci && npm test   # re-run the suites against the new tree
+```
+
+**Four files in `diagrams/` are not part of the build** and import packages that are not
+installed: `hero.py` and `trace.py` (`cv2`, `numpy`), `og.py` (`cv2`), `render.py` (`cairosvg`).
+They were one-off tooling — tracing a photo into a drawing, cutting the share card — and have
+not run since. `publish.sh` runs only `reality cases exp learn glyphs illusions`. If you ever
+need them again you will have to install those packages first.
 
 ## Confidentiality
 
@@ -226,15 +340,20 @@ together they cost under 700 bytes.
 ## Tests
 
 ```
-npm install jsdom
+npm ci                         # from the lockfile — not `npm install jsdom`
+npm test                       # or ./publish.sh, which runs these plus the build
+
 node test-page.mjs             # reveals, quiz, diagram drawing
 node test-reduced-motion.mjs   # everything must switch itself off
 node test-walk-strip.mjs       # the walker
 node test-ambient.mjs          # cursor wash, living mark, no stray canvas
 node test-confidentiality.mjs  # no client or product name, hero art, actors
+node test-features.mjs         # theme, JSON-LD, fonts, 404, contact, counter,
+                               #   build stamp, readability, CSP hashes
+node test-integrity.mjs        # docs/ freshness, link integrity, a11y, share cards
 ```
 
-106 assertions in total. Between them they check that the quiz advances, guards against
+**647 assertions across seven suites.** Between them they check that the quiz advances, guards against
 double-answers, resets, and picks the right closing text for both a top and a bottom score;
 that diagram strokes are hidden before scroll and drawn after, with hachure excluded; that the
 walker stays inside its stage, pauses off-screen, resumes on return, and leaks neither DOM nodes
@@ -248,6 +367,32 @@ nothing, and that a browser with no 2d context is left with no empty holder div.
 
 `test-walk-strip.mjs`, `test-ambient.mjs` and `test-confidentiality.mjs` run a virtual clock —
 frames and timers advance together — so the cleanup assertions are real rather than vacuous.
+
+`test-features.mjs` additionally recomputes the SHA-256 of every inline `<style>` and `<script>`
+in both pages and asserts the content security policy names it, rejects the escape hatches
+(`unsafe-inline`, `unsafe-eval`, `unsafe-hashes`) by name, and fails on any inline `style=`
+attribute or `on*=` handler. It also holds the prose to a readability floor — Flesch at least 58,
+grade at most 9.5 — so jargon cannot creep back in unnoticed.
+
+`test-integrity.mjs` covers the failures that are invisible on the page itself:
+
+- **`docs/` is stale.** It compares each inlined drawing against the current file in `diagrams/`.
+  The mistake it exists for is regenerating the SVGs and forgetting to rebuild, which leaves the
+  site serving the previous ones with nothing to show for it.
+- **A link that goes nowhere.** Every `href="#id"` must resolve. Renaming a section and missing
+  one nav entry produces a link that silently does nothing.
+- **Accessibility.** One `h1`, no skipped heading levels, `alt` on every image, every inline
+  `<svg>` either hidden or named, every form control labelled, no positive `tabindex`.
+- **The share card.** `og:image` must exist in `docs/`; canonical and `og:url` must agree. A
+  broken card looks perfect on the page and blank in somebody else's feed, where nobody will
+  mention it.
+
+**Every check was proved able to fail before it was trusted** — a deliberately corrupted CSP
+hash, a regenerated-but-not-rebuilt SVG, a dangling anchor, a stripped `alt`, an injected
+heading-level skip. A check that cannot fail is decoration.
+
+Each suite also asserts its own check count against a floor, because a suite that stops running
+half of itself still prints a pass.
 
 **A note on the leak assertions.** They check that pending timers stay *bounded*, not that they
 never grow. Timers legitimately rise and fall: footprints live 5 seconds, ground marks up to 70.
