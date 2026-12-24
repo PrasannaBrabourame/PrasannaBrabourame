@@ -1,0 +1,16 @@
+{
+  "name": "prasannabrabourame-profile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Profile site. The only dependency is the test harness; the site itself ships no JavaScript it did not write.",
+  "scripts": {
+    "test": "for t in test-page test-reduced-motion test-walk-strip test-ambient test-confidentiality test-features; do node $t.mjs || exit 1; done",
+    "audit": "npm audit --omit=dev || true"
+  },
+  "devDependencies": {
+    "jsdom": "30.0.1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

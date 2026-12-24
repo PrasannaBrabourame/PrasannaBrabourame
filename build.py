@@ -10,7 +10,7 @@ Writes:  docs/index.html  docs/404.html  docs/robots.txt  docs/sitemap.xml  docs
 Expects: docs/img/ and docs/og.jpg, written by diagrams/hero.py and diagrams/og.py
          docs/fonts/, written by fonts.py
 """
-import datetime, os, pathlib, re, subprocess, sys
+import base64, datetime, hashlib, os, pathlib, re, subprocess, sys
 
 SITE_URL = os.environ.get("SITE_URL", "https://prasannabrabourame.github.io/PrasannaBrabourame").rstrip("/")
 
@@ -85,6 +85,8 @@ NOT_FOUND = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+{{CSP}}
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Not here — Prasanna Brabourame</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
@@ -123,6 +125,50 @@ NOT_FOUND = """<!DOCTYPE html>
 </body>
 </html>
 """
+
+
+
+def content_policy(html, connect=None):
+    """A strict CSP for the finished document, keyed to its inline blocks.
+
+    Every <style> and <script> in this page is inline, so each one is hashed and
+    named. No 'unsafe-inline' anywhere: that is the whole point, and it is only
+    possible because the page carries no inline style="" attributes and no
+    on*= handlers — a hash covers a block, never an attribute.
+
+    Two limits of a meta-delivered policy, since GitHub Pages will not set
+    headers: frame-ancestors and report-uri are ignored here, so clickjacking
+    protection and violation reporting both need a real header to work. The rest
+    of the policy applies normally.
+    """
+    def h(text):
+        return "'sha256-" + base64.b64encode(
+            hashlib.sha256(text.encode("utf-8")).digest()).decode() + "'"
+
+    # An empty source list is 'none' per spec, but spell it out: an empty
+    # directive reads like an oversight, and this file is the audit trail.
+    def srcs(found):
+        return " ".join(found) if found else "'none'"
+
+    styles = srcs([h(m) for m in re.findall(r"<style>([\s\S]*?)</style>", html)])
+    scripts = srcs([h(m) for m in re.findall(r"<script(?:\s[^>]*)?>([\s\S]*?)</script>", html)])
+
+    if connect is None:
+        connect = ["'self'"]
+        for url in (COUNTER_ENDPOINT, CONTACT_ENDPOINT):
+            if url:
+                connect.append("/".join(url.split("/")[:3]))
+
+    return ("<meta http-equiv=\"Content-Security-Policy\" content=\""
+            "default-src 'none'; "
+            "base-uri 'none'; "
+            "img-src 'self' data:; "
+            "font-src 'self'; "
+            "style-src " + styles + "; "
+            "script-src " + scripts + "; "
+            "connect-src " + srcs(connect) + "; "
+            "form-action 'self'"
+            "\">")
 
 
 def main():
@@ -169,13 +215,20 @@ def main():
     html = html.replace("{{BUILT_ISO}}", stamp["iso"])
     html = html.replace("{{BUILT_HUMAN}}", stamp["human"])
     html = html.replace("{{BUILT_REV_HTML}}", rev_html)
+    # last, so the hashes cover the finished document
+    html = html.replace("{{CSP}}", content_policy(html))
+
     left = re.findall(r"\{\{[A-Za-z0-9_:-]+\}\}", html)
     if left:
         sys.exit("unresolved placeholders: %s" % sorted(set(left)))
 
     OUT.mkdir(exist_ok=True)
     (OUT / "index.html").write_text(html, encoding="utf-8")
-    (OUT / "404.html").write_text(NOT_FOUND % SITE_URL, encoding="utf-8")
+    # The 404 is standalone — one <style>, no script, no fetch — so it gets the
+    # same treatment and a tighter connect-src than the main page needs.
+    missing = NOT_FOUND % SITE_URL
+    missing = missing.replace("{{CSP}}", content_policy(missing, connect=[]))
+    (OUT / "404.html").write_text(missing, encoding="utf-8")
 
     (OUT / "robots.txt").write_text(
         "User-agent: *\nAllow: /\n\nSitemap: %s/sitemap.xml\n" % SITE_URL, encoding="utf-8")
