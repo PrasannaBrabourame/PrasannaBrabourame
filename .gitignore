@@ -3,9 +3,30 @@ __pycache__/
 *.pyc
 .DS_Store
 node_modules/
-package-lock.json
+# package-lock.json is tracked on purpose: without it npm audit cannot run
+# and nobody can tell which versions the tests actually ran against.
 
 # Source photographs. These are the ORIGINALS — the crowd shot still contains
 # the other person, and the illustration source is un-recoloured. The published
 # artwork is derived from them and committed; these do not need to be.
 diagrams/*-source.png
+
+# Credential-shaped files. Nothing here has ever been committed, and the point
+# is to keep it that way: on a public repo one `git add .` is the whole gap
+# between a local secret and a published one. GitHub push protection is the
+# backstop; this is the thing that stops it being staged in the first place.
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+id_rsa
+id_ed25519
+.npmrc
+.netrc
+credentials.json
+service-account*.json
+*-credentials.json
+.chrome-profile/

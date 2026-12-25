@@ -5,6 +5,7 @@ const here = p => new URL(p, import.meta.url);
 const html = fs.readFileSync(here("./docs/index.html"), "utf8");
 const code = html.match(/<script>([\s\S]*?)<\/script>\s*<\/body>/)[1];
 const css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
+const notfound = fs.readFileSync(here("./docs/404.html"), "utf8");
 
 const fail = [];
 const ok = (c, m) => { if (!c) fail.push(m); };
@@ -456,6 +457,67 @@ async function tally({ reply, reduced = false }) {
   check(box && box.querySelector("h3"), "resource: no heading");
   // the count is a claim; keep it where a person will notice it needs updating
   check(box && /267/.test(box.textContent), "resource: topic count missing");
+}
+
+
+// ── content security policy ───────────────────────────────────────────────
+// GitHub Pages sends no headers but HSTS, so the policy rides in the document.
+// These checks exist because a wrong hash does not degrade: it blocks every
+// style and script on the page. The build computes the hashes; this proves the
+// ones that shipped match the blocks that shipped.
+{
+  const { createHash } = await import("node:crypto");
+  const sha = t => "'sha256-" + createHash("sha256").update(t, "utf8").digest("base64") + "'";
+
+  for (const [name, doc] of [["index", html], ["404", notfound]]) {
+    const meta = doc.match(/<meta http-equiv="Content-Security-Policy" content="([^"]*)">/);
+    check(meta, `csp: ${name}.html carries no policy`);
+    if (!meta) continue;
+    const policy = meta[1];
+
+    for (const t of doc.match(/<style>[\s\S]*?<\/style>/g) || []) {
+      const h = sha(t.replace(/^<style>/, "").replace(/<\/style>$/, ""));
+      check(policy.includes(h), `csp: ${name}.html has a <style> block the policy does not hash`);
+    }
+    for (const t of doc.match(/<script(?:\s[^>]*)?>[\s\S]*?<\/script>/g) || []) {
+      const h = sha(t.replace(/^<script(?:\s[^>]*)?>/, "").replace(/<\/script>$/, ""));
+      check(policy.includes(h), `csp: ${name}.html has a <script> block the policy does not hash`);
+    }
+
+    // the escape hatches, each of which would make the hashes pointless
+    for (const bad of ["unsafe-inline", "unsafe-eval", "unsafe-hashes", "'*'", " *"]) {
+      check(!policy.includes(bad), `csp: ${name}.html policy contains ${bad}`);
+    }
+    check(/default-src 'none'/.test(policy), `csp: ${name}.html has no default-src 'none'`);
+    check(/base-uri 'none'/.test(policy), `csp: ${name}.html has no base-uri`);
+    check(/form-action/.test(policy), `csp: ${name}.html has no form-action`);
+
+    // a hash covers a block, never an attribute: these would silently stop
+    // working. Look at markup only — an attribute cannot live inside a <style>
+    // or <script>, and the prose in those blocks talks about style="" and so
+    // matched this check before the blocks were stripped.
+    const markup = doc
+      .replace(/<!--[\s\S]*?-->/g, "")
+      .replace(/<style>[\s\S]*?<\/style>/g, "")
+      .replace(/<script(?:\s[^>]*)?>[\s\S]*?<\/script>/g, "");
+    check(!/\sstyle="/.test(markup),
+      `csp: ${name}.html has an inline style attribute, which the policy blocks`);
+    check(!/\son(click|load|error|submit|change|input|focus|blur|mouse\w+)=/i.test(markup),
+      `csp: ${name}.html has an inline event handler, which the policy blocks`);
+    check(!/href="javascript:/i.test(markup), `csp: ${name}.html has a javascript: URL`);
+
+    check(/<meta name="referrer" content="strict-origin-when-cross-origin">/.test(doc),
+      `csp: ${name}.html sends no referrer policy`);
+  }
+
+  // every origin the page actually talks to has to be named, or the call dies
+  const policy = html.match(/content="([^"]*)">/ && /Content-Security-Policy" content="([^"]*)"/)[1];
+  const counter = code.match(/var COUNTER\s*=\s*"(https?:\/\/[^"]*)"/);
+  if (counter) {
+    const origin = new URL(counter[1]).origin;
+    check(policy.includes(origin), `csp: connect-src omits the counter origin ${origin}`);
+  }
+  check(/connect-src/.test(policy), "csp: no connect-src at all");
 }
 
 console.log(fail.length

@@ -28,7 +28,11 @@ window.eval(code);
 
 const d = window.document;
 const fail = [];
-const ok = (c, m) => { if (!c) fail.push(m); };
+// Counted, because the old report was "all " + (8 + steps) + "+ checks passed":
+// a number worked out by hand, with a "+" admitting it was a guess. A suite
+// that cannot say how much it ran cannot tell you when it stops running.
+let checks = 0;
+const ok = (c, m) => { checks++; if (!c) fail.push(m); };
 
 // ---- draw animation ----
 ok(d.documentElement.classList.contains("anim"), "anim: .anim class not applied");
@@ -58,5 +62,14 @@ ok([...sk].every(s => s.classList.contains("drawn")), "anim: .drawn never applie
 // ---- scroll spy / nav ----
 ok(d.getElementById("yr").textContent.length === 4, "footer: year not set");
 
-console.log(fail.length ? "FAIL\n - " + fail.join("\n - ") : "all checks passed");
+// A floor, so a block that throws early cannot leave a passing-looking suite
+// behind. The quiz this used to walk through lives in the self-check section,
+// which the trim removed, so there is no step count to assert any more.
+ok(checks >= 12, `self: only ${checks} checks ran, so a block stopped early`);
+
+console.log(fail.length
+  ? "FAIL
+ - " + fail.join("
+ - ")
+  : `draw animation / glyphs / footer clean (${checks} checks)`);
 process.exit(fail.length ? 1 : 0);
