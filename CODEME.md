@@ -10,20 +10,32 @@ class Meta(type):
 
 class Bio(metaclass=Meta):
     name        : str = "Prasanna Brabourame"
-    designation : str = "Solution Architect / Tech Lead"
-    company     : str = "NCS Pte Ltd"
+    designation : str = "AI Implementation Strategist / Forward Deployed AI Specialist"
+    company     : str = "NCS AI Central"
     base        : str = "Singapore"
     blog        : str = "https://prasannabrabourame.medium.com/"
+    notes       : str = "https://prasannabrabourame.github.io/learning-guide/"
+
+
+class Agents(metaclass=Meta):
+    models      : Tuple[str, ...] = ("Claude", "Gemini")
+    runtime     : Tuple[str, ...] = ("Vertex AI Agent Engine", "Model Context Protocol", "Cloud Run")
+    retrieval   : Tuple[str, ...] = ("Vertex AI Search", "BigQuery", "Firestore")
+    # the part that is actually load-bearing
+    backstops   : Tuple[str, ...] = ("deterministic fallbacks", "rules engines", "guardrails",
+                                     "PII redaction", "audit trails", "human-in-the-loop")
 
 
 class Stack(metaclass=Meta):
-    languages   : Tuple[str, ...] = ("GO", "NodeJS", "Python", "C#")
-    databases   : Tuple[str, ...] = ("MySQL", "PostgreSQL", "Mongo", "Redis", "DynamoDB", "Elastic Search", "MSSQL")
-    misc        : Tuple[str, ...] = ("Docker", "Celery", "ML", "DL")
-    Cloud       : Tuple[str, ...] = ("AWS", "Azure", "GCP")
-    ongoing     : Tuple[str, ...] = ("Dapr", "Terraform")
+    languages   : Tuple[str, ...] = ("Python", "TypeScript", "Node", "Go", "C#")
+    frameworks  : Tuple[str, ...] = ("FastAPI", "React")
+    databases   : Tuple[str, ...] = ("PostgreSQL", "MySQL", "MongoDB", "Redis", "Elasticsearch")
+    cloud       : Tuple[str, ...] = ("GCP", "AWS", "Azure")
+    misc        : Tuple[str, ...] = ("Docker", "Terraform")
 
 
 class Social(metaclass=Meta):
-    twitter     : str = "prasannabrabour"
     linkedin    : str = "prasannabrabourame"
+    twitter     : str = "prasannabrabour"
+    github      : str = "PrasannaBrabourame"
+    medium      : str = "prasannabrabourame"
