@@ -65,11 +65,9 @@ ok(d.getElementById("yr").textContent.length === 4, "footer: year not set");
 // A floor, so a block that throws early cannot leave a passing-looking suite
 // behind. The quiz this used to walk through lives in the self-check section,
 // which the trim removed, so there is no step count to assert any more.
-ok(checks >= 12, `self: only ${checks} checks ran, so a block stopped early`);
+ok(checks >= 10, `self: only ${checks} checks ran, so a block stopped early`);
 
 console.log(fail.length
-  ? "FAIL
- - " + fail.join("
- - ")
+  ? "FAIL\n - " + fail.join("\n - ")
   : `draw animation / glyphs / footer clean (${checks} checks)`);
 process.exit(fail.length ? 1 : 0);
