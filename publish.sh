@@ -25,11 +25,24 @@ if [ ! -f fonts.css ]; then
 fi
 python3 build.py
 
-echo "── tests"
+echo "── dependencies"
+# The test harness was installed with --no-save for a long time: unpinned, and
+# invisible to npm audit, which failed with ENOLOCK. package.json and the
+# lockfile are both tracked now, so this is a real check rather than a no-op.
 if [ ! -d node_modules/jsdom ]; then
-  echo "   installing jsdom (once)"; npm install --no-save --silent jsdom
+  echo "   installing from the lockfile (once)"; npm ci --silent
 fi
-for t in test-page test-reduced-motion test-walk-strip test-ambient test-confidentiality test-features; do
+if npm audit --audit-level=high >/dev/null 2>&1; then
+  echo "   no high or critical advisories"
+else
+  echo "✗ npm audit found a high or critical advisory:"
+  npm audit 2>&1 | sed 's/^/    /'
+  echo "  Fix with:  npm audit fix && npm ci"
+  exit 1
+fi
+
+echo "── tests"
+for t in test-page test-reduced-motion test-walk-strip test-ambient test-confidentiality test-features test-integrity; do
   printf "   %-26s " "$t"
   node "$t.mjs" < /dev/null
 done

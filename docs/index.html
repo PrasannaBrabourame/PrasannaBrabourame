@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; img-src 'self' data:; font-src 'self'; style-src 'sha256-wIgZLTwC/FPn5qo4tcegBNOA64eXwBPx/zNOdrFid7o='; script-src 'sha256-XzhCkWUzSA72L/x3Tp+07di8MrLQhqiupDqf9mOza1A=' 'sha256-KtjMo3ZWzSSYyZhHk4IK8kQ0H+W02mMpb8pK84Js75I=' 'sha256-e7R+10niP990KgTzdjrk9D/vv6MN0Zin12LpEh5K2Ew='; connect-src 'self' https://abacus.jasoncameron.dev; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Prasanna Brabourame — Forward Deployed AI, Singapore</title>
 <meta name="description" content="Forward deployed AI specialist in Singapore. I join your team, build the whole AI system for regulated work, and harden it for the day after go-live.">
 <meta name="author" content="Prasanna Brabourame">
@@ -117,7 +119,11 @@
     "url": "https://prasannabrabourame.github.io/PrasannaBrabourame/",
     "name": "Prasanna Brabourame — Forward Deployed AI, Singapore",
     "inLanguage": "en",
+<<<<<<< HEAD
     "dateModified": "2026-12-04",
+=======
+    "dateModified": "2026-12-25",
+>>>>>>> origin/main
     "isPartOf": { "@type": "WebSite", "@id": "https://prasannabrabourame.github.io/PrasannaBrabourame/#website", "url": "https://prasannabrabourame.github.io/PrasannaBrabourame/", "name": "Prasanna Brabourame", "inLanguage": "en" }
   }
 }
@@ -600,13 +606,21 @@
   }
   @media (max-width:820px){ .illu{margin-left:auto;margin-right:auto} }
 
+  /* Utility classes that replaced four inline style="" attributes. They had to
+     go so style-src can be a hash with no 'unsafe-inline' and no
+     'unsafe-hashes': a hash covers a <style> block, never a style attribute. */
+  .mt-s{margin-top:14px}
+  .mt-m{margin-top:28px}
+  .case-note{margin-top:clamp(22px,2.8vw,32px);max-width:62ch}
+  .inline-cta{border-bottom:2px solid var(--amber);text-decoration:none}
+
   /* ---------- credentials strip ---------- */
   .creds{
     margin-top:clamp(40px,5vw,64px);padding-top:clamp(28px,3.5vw,40px);
     border-top:1px solid var(--rule);
     display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(22px,3.4vw,48px);
   }
-  .cred h4{
+  .cred h3{
     font-family:var(--text);font-size:11.5px;font-weight:600;letter-spacing:.1em;
     text-transform:uppercase;color:var(--faint);margin-bottom:10px;
   }
@@ -1189,7 +1203,7 @@
     <p class="eyebrow reveal">Selected work</p>
     <h2 class="reveal">Four AI systems, in jobs where a wrong answer costs real money.</h2>
     <p class="lede reveal">First idea to finished system in each case. The problems came from the people who do the work every day. The design, the building and the safety side were mine.</p>
-    <p class="lede reveal" style="margin-top:14px">I have left out client names, product names and numbers. What follows is the shape of each problem and how it got solved, which is the useful part anyway.</p>
+    <p class="lede reveal mt-s">I have left out client names, product names and numbers. What follows is the shape of each problem and how it got solved, which is the useful part anyway.</p>
   </div>
 
   <!-- case 1 -->
@@ -1249,7 +1263,7 @@
         </div>
       </div>
 
-      <p class="copy reveal" style="margin-top:clamp(22px,2.8vw,32px);max-width:62ch">The rest is what any system like this needs. Nothing is allowed unless it has been explicitly permitted. Analysts, approvers and administrators each see only what their job requires. Only certain file types and sizes can be uploaded. Administrators can edit the rule book and the document checklist themselves. And the finished review prints to a PDF.</p>
+      <p class="copy reveal case-note">The rest is what any system like this needs. Nothing is allowed unless it has been explicitly permitted. Analysts, approvers and administrators each see only what their job requires. Only certain file types and sizes can be uploaded. Administrators can edit the rule book and the document checklist themselves. And the finished review prints to a PDF.</p>
 
       <div class="stack reveal">
         <span>React 19</span><span>Python 3.12</span><span>Firebase Functions</span><span>Firestore</span><span>AISay</span><span>Gemini · LLMaaS</span><span>Northflank</span><span>Docker</span>
@@ -1562,7 +1576,7 @@
 
     <div class="creds">
       <div class="cred reveal">
-        <h4>Google Cloud</h4>
+        <h3>Google Cloud</h3>
         <p><b>30,131 points on Google Skills</b><br>
         Three Google Cloud certifications this autumn. <b>Professional Agentic Architect</b> on
         21 November, <b>Professional Cloud Architect</b> on 26 September, which is the
@@ -1576,21 +1590,35 @@
         <a href="https://www.skills.google/public_profiles/b37f16ea-e52a-411c-a350-d7e9fb01360e">Public profile →</a></p>
       </div>
       <div class="cred reveal">
+<<<<<<< HEAD
         <h4>Anthropic</h4>
         <p>Two certifications, a week apart. <b>Claude Certified Architect – Professional</b>
         on 26 November, for designing Claude systems at enterprise scale: context
         engineering, evaluation, integration, governance and risk. Then
         <b>Claude Certified Developer – Professional</b> on 3 December, which is the
         building half of the same ground. Before both, the course badges: Claude Platform 101 · Claude Code 101 and Claude Code in Action · Building with
+=======
+        <h3>Anthropic</h3>
+        <p><b>Claude Certified Architect – Professional</b>, earned 26 November. It covers
+        designing Claude systems for an enterprise: context engineering, evaluation,
+        integration, governance and risk. Before it, the course badges: Claude Platform 101 · Claude Code 101 and Claude Code in Action · Building with
+>>>>>>> origin/main
         the Claude API · Model Context Protocol, including Advanced Topics · Agent Skills ·
         AI Fluency · Claude with Vertex AI · Claude Cowork.<br>
         <span class="dim">Courses earned March – June 2026. Certifications November and December 2026.</span></p>
       </div>
       <div class="cred reveal">
+<<<<<<< HEAD
         <h4>Verified badges</h4>
         <p>44 on Credly across <b>Google Cloud</b>, <b>Anthropic</b>, <b>AWS</b> and <b>IBM</b>,
         going back to 2018. The three from Anthropic are the Claude Certified Architect and
         Claude Certified Developer certifications, and a Claude Code partner badge.
+=======
+        <h3>Verified badges</h3>
+        <p>43 on Credly across <b>Google Cloud</b>, <b>Anthropic</b>, <b>AWS</b> and <b>IBM</b>,
+        going back to 2018. The two from Anthropic are the Claude Certified Architect
+        certification and a Claude Code partner badge, both from November.
+>>>>>>> origin/main
         Elsewhere: Microsoft Applied Skills for AI research agents, NUS-ISS ICT Assessment for
         Software Developer, AWS Cloud Practitioner Essentials, Machine Learning (Stanford),
         IBM Certified Data Architect – Big Data.<br>
@@ -1649,7 +1677,7 @@
     <p class="lede reveal">Five questions — the same ones I would ask in the first fifteen minutes of a call. There is no score at the end, just an honest look at where you stand.</p>
     <div class="convo" id="convo" aria-live="polite"></div>
     <noscript>
-      <p class="copy" style="margin-top:28px">This part needs JavaScript. The short version: find out how you would even know the AI got something wrong, whether the person affected can overrule it, and what would happen if it broke quietly over a weekend. If any of those three has no answer, that is where to start.</p>
+      <p class="copy mt-m">This part needs JavaScript. The short version: find out how you would even know the AI got something wrong, whether the person affected can overrule it, and what would happen if it broke quietly over a weekend. If any of those three has no answer, that is where to start.</p>
     </noscript>
   </div>
 </section>
@@ -1713,7 +1741,11 @@
         <a href="mailto:prasanna18101994@gmail.com">Email</a>
       </span>
     </div>
+<<<<<<< HEAD
     <p class="built">Last updated <time datetime="2026-12-04">4 Dec 2026</time>  &middot;  <a class="rev" href="https://github.com/PrasannaBrabourame/PrasannaBrabourame/commit/6f1213c" rel="noopener">6f1213c</a></p>
+=======
+    <p class="built">Last updated <time datetime="2026-12-25">25 Dec 2026</time>  &middot;  <a class="rev" href="https://github.com/PrasannaBrabourame/PrasannaBrabourame/commit/0b520ea" rel="noopener">0b520ea</a></p>
+>>>>>>> origin/main
   </div>
 </footer>
 
@@ -2530,7 +2562,7 @@
       var a = document.createElement("p");
       a.className = "copy";
       a.style.marginTop = "18px";
-      a.innerHTML = 'If that sounded familiar, <a href="#talk" style="border-bottom:2px solid var(--amber);text-decoration:none">tell me which of the five stung most</a>.';
+      a.innerHTML = 'If that sounded familiar, <a href="#talk" class="inline-cta">tell me which of the five stung most</a>.';
       var again = document.createElement("button");
       again.type = "button";
       again.className = "q-again";
